@@ -6,11 +6,19 @@ The owner asked to shelve Wasla for a week on 16 December 2026. Nothing is deplo
 
 | What | Where | Head |
 | --- | --- | --- |
-| Site (app) | `Ahmed10934/wasla-v2`, branch `design/mix` | `1ba2e70` |
+| Site (app) | `Ahmed10934/wasla-v2`, branch `design/mix` | `790efd7` |
 | Android wrapper | `Ahmed10934/wasla-app-v2`, `main` | `00705c1` |
 | Public preview | `Ahmed10934/wasla-preview` (GitHub Pages) | refreshed to the same code |
 
 Live site `https://wasla-omega-six.vercel.app/` still serves the old build `d0fced5`. Do not deploy without the owner's decision.
+
+**Careful with the site worktree's remotes.** In the agent worktree `origin` points at the old frozen repository `Ahmed10934/wasla`, so a plain `git push origin design/mix` lands in the wrong place. Push by full URL instead:
+
+```
+git push https://github.com/Ahmed10934/wasla-v2.git design/mix:design/mix
+```
+
+This bit us once: commits were reported as pushed while `wasla-v2` stayed at `1e4b5a7`. The APKs and the preview were unaffected, because the APK is built from the working copy and the preview repository is pushed by URL.
 
 ## Held build (not sent)
 
