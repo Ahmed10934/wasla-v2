@@ -66,6 +66,7 @@ export function html() {
   return `<div class="post-screen">
       <div class="post-head">
         <button class="icon-btn" type="button" data-postback aria-label="${esc(t("back"))}">${icon("back", "ic-sm")}</button>
+        <div class="post-head-title">${esc(t("commentsTitle"))}</div>
         <button class="avatar avatar-sm" type="button" data-postauthors="${esc(post.authorId)}"
           style="background:${gradientFor(post.author)}">${esc(initials(post.author))}</button>
         <div class="grow">
