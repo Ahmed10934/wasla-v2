@@ -3,7 +3,7 @@ import { t, LANGS, langName } from "../i18n.js";
 import { esc, icon, toast, openSheet, refresh, go } from "../ui.js";
 import { state, reset, signOut } from "../store.js";
 import { APP_VERSION } from "../config.js";
-import { signOutCurrent, backendOn } from "../backend.js";
+import { signOutCurrent, backendOn, savePrivacyFlag } from "../backend.js";
 import * as feedback from "../feedback.js";
 import { blockedMembers, unblockMember } from "../members.js";
 
@@ -29,6 +29,26 @@ function blockedCard() {
 
 export function html() {
   return `<div class="section-head"><h2>${esc(t("settingsTitle"))}</h2></div>
+
+    <div class="card card-pad privacy-card">
+      <div class="field-label">${esc(t("privacyTitle"))}</div>
+      <label class="switch-row">
+        <input type="checkbox" id="privacyActivity" ${state.user.showLastSeen === false ? "" : "checked"} />
+        <span>${esc(t("privacyActivity"))}</span>
+      </label>
+      <label class="switch-row">
+        <input type="checkbox" id="privacySaves" ${state.user.allowSaves === false ? "" : "checked"} />
+        <span>${esc(t("privacySaves"))}</span>
+      </label>
+      <label class="switch-row">
+        <input type="checkbox" id="privacyFace" ${state.user.noFacePhotos ? "checked" : ""} />
+        <span>${esc(t("privacyFace"))}</span>
+      </label>
+      <div class="privacy-actions">
+        <button class="btn btn-sm btn-outline" type="button" data-go="updates">${esc(t("privacyActivityBtn"))}</button>
+        <button class="btn btn-sm btn-outline" type="button" id="savedBtn">${esc(t("privacySavedBtn"))}</button>
+      </div>
+    </div>
 
     <div class="card card-pad">
       <div class="field-label">${esc(t("languageLabel"))}</div>
@@ -90,6 +110,24 @@ export function html() {
 }
 
 export function bind(root) {
+  const wire = (id, field, key) => {
+    const el = root.querySelector(id);
+    if (!el) return;
+    el.addEventListener("change", async () => {
+      state.user[key] = el.checked;
+      if (backendOn()) {
+        const res = await savePrivacyFlag(field, el.checked);
+        if (res && res.error) { toast(t("feedSyncFailed")); el.checked = !el.checked; state.user[key] = el.checked; return; }
+      }
+      toast(t("savedToast"));
+    });
+  };
+  wire("#privacyActivity", "show_last_seen", "showLastSeen");
+  wire("#privacySaves", "allow_saves", "allowSaves");
+  wire("#privacyFace", "no_face_photos", "noFacePhotos");
+  const savedBtn = root.querySelector("#savedBtn");
+  if (savedBtn) savedBtn.addEventListener("click", () => go("profile"));
+
   if (!blockedLoaded && backendOn() && state.user.id) {
     blockedMembers().then((res) => {
       blocked = res.error ? [] : res.people;

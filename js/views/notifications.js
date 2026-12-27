@@ -1,8 +1,9 @@
 /* Activity: likes, comments and follows aimed at this account, read straight
  * from the rows that already exist (no separate notification table). */
 import { t, intlLocale } from "../i18n.js";
-import { esc, icon, initials, gradientFor, refresh, go } from "../ui.js";
+import { esc, icon, initials, gradientFor, refresh, go, toast } from "../ui.js";
 import { openMember } from "./member.js";
+import { follow } from "../members.js";
 import { feedOn } from "../feed-data.js";
 import { loadActivity, watchActivity } from "../feed-data.js";
 
@@ -37,7 +38,9 @@ function row(item) {
         <span class="act-line"><strong>${esc(item.name || t("msgSomeone"))}</strong> ${esc(text)}</span>
         ${item.kind === "comment" && item.text ? `<span class="act-quote" dir="auto">${esc(item.text)}</span>` : ""}
       </span>
-      <span class="act-when">${esc(fmtWhen(item.at))}</span>
+      ${item.kind === "follow" && item.state === "accepted" && !item.followsBack
+        ? `<button class="btn btn-sm btn-soft" type="button" data-followback="${esc(item.id)}">${esc(t("followBackBtn"))}</button>`
+        : `<span class="act-when">${esc(fmtWhen(item.at))}</span>`}
     </div>`;
 }
 
@@ -71,7 +74,18 @@ async function load() {
 export function bind(root) {
   if (root.dataset.actDelegated !== "1") {
     root.dataset.actDelegated = "1";
-    root.addEventListener("click", (e) => {
+    root.addEventListener("click", async (e) => {
+      const back = e.target.closest("[data-followback]");
+      if (back) {
+        e.stopPropagation();
+        const id = back.getAttribute("data-followback");
+        const res = await follow(id, true);
+        if (res.error) { toast(t("feedSyncFailed")); return; }
+        toast(t("followedToast"));
+        loaded = false;
+        load();
+        return;
+      }
       const row = e.target.closest("[data-actmember]");
       if (!row) return;
       const id = row.getAttribute("data-actmember");

@@ -107,7 +107,14 @@ export function inboxMarkup(list, note) {
         </div>
         <button class="btn btn-primary btn-block" type="button" id="newChatEmpty" style="margin-top:6px;">${esc(t("msgStartChat"))}</button>
       </div>`;
-  return head + body + (note ? `<p class="tiny" style="margin-top:10px;">${esc(note)}</p>` : "");
+  const noteCard = `<div class="card note-card">
+      <div class="note-head">${esc(t("noteTitle"))}</div>
+      <div class="note-row">
+        <textarea class="textarea note-input" id="noteInput" rows="1" maxlength="150" placeholder="${esc(t("notePlaceholder"))}">${esc(state.user.bio || "")}</textarea>
+        <button class="btn btn-primary btn-sm" type="button" id="noteSend">${esc(t("send"))}</button>
+      </div>
+    </div>`;
+  return noteCard + head + body + (note ? `<p class="tiny" style="margin-top:10px;">${esc(note)}</p>` : "");
 }
 
 export function threadMarkup(who, list) {
@@ -125,11 +132,16 @@ export function threadMarkup(who, list) {
         <div class="chat-name">${esc(name)}</div>
         ${who.presence ? `<span class="chat-presence">${esc(who.presence)}</span>` : (who.handle ? `<span class="thread-handle" dir="ltr">@${esc(who.handle)}</span>` : "")}
       </div>
+      <button class="icon-btn call-btn" type="button" id="callBtn" aria-label="${esc(t("callLabel"))}">${icon("phone", "ic-sm")}</button>
       <button class="icon-btn" type="button" id="threadRet" aria-label="${esc(t("retTitle"))}">${icon("clock", "ic-sm")}</button>
       <button class="icon-btn" type="button" id="threadDelete" aria-label="${esc(t("msgDelete"))}">${icon("trash", "ic-sm")}</button>
     </div>
+    <div class="chat-e2e">${icon("lock", "ic-sm")}<span>${esc(t("e2eLine"))}</span></div>
     ${retention !== "off" ? `<div class="chat-ret">${icon("clock", "ic-sm")}<span>${esc(retLabel(retention))}</span></div>` : ""}
     <div class="thread" id="thread" role="log" aria-live="polite">${body}</div>
+    <div class="quick-replies" id="quickReplies">
+      ${[t("qr1"), t("qr2"), t("qr3")].filter(Boolean).map((q) => `<button class="qr" type="button" data-quick="${esc(q)}">${esc(q)}</button>`).join("")}
+    </div>
     <form class="msg-form" id="msgForm">
       <input class="input" id="msgInput" type="text" autocomplete="off" value="${esc(draft)}"
              placeholder="${esc(t("msgComposerPlaceholder"))}" aria-label="${esc(t("msgComposerPlaceholder"))}" maxlength="2000" />
@@ -156,6 +168,10 @@ export function html() {
 }
 
 export function bind(root) {
+  root.querySelectorAll("[data-quick]").forEach((b) => b.addEventListener("click", () => {
+    const text = b.getAttribute("data-quick");
+    if (text) submit(text);
+  }));
   root.querySelectorAll("[data-open]").forEach((b) => b.addEventListener("click", () => {
     open = { id: b.getAttribute("data-open"), name: b.getAttribute("data-name"), handle: b.getAttribute("data-handle") };
     msgs = []; lastKey = ""; loaded = false; draft = "";
@@ -164,6 +180,17 @@ export function bind(root) {
   }));
 
   const back = root.querySelector("#threadBack");
+  const noteSend = root.querySelector("#noteSend");
+  if (noteSend) noteSend.addEventListener("click", async () => {
+    const field = root.querySelector("#noteInput");
+    const text = (field && field.value || "").trim();
+    state.user.bio = text;
+    if (backendOn()) { const res = await saveBio(text); if (res && res.error) { toast(t("noteFailed")); return; } }
+    toast(t("noteSaved"));
+  });
+
+  const callBtn = root.querySelector("#callBtn");
+  if (callBtn) callBtn.addEventListener("click", () => openCall(open ? open.name : ""));
   if (back) back.addEventListener("click", () => {
     if (open && !readMarked) { readMarked = true; markRead(open.id); }
     open = null; msgs = []; lastKey = ""; loaded = false; draft = "";

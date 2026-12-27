@@ -8,7 +8,7 @@ import {
 import { CONFIG } from "../config.js";
 import { openMember } from "./member.js";
 import { openPost as openPostScreen } from "./post.js";
-import { feedOn, loadFeed, createPost, removePost, addComment as addCommentDb, setLike, setSave, setRepost, watchFeed } from "../feed-data.js";
+import { feedOn, loadFeed, createPost, removePost, addComment as addCommentDb, setLike, setSave, setRepost, watchFeed, setReaction } from "../feed-data.js";
 
 let draft = "";
 let pendingMedia = null;   // { type, src, name }
@@ -83,7 +83,7 @@ async function setFlag(post, flag) {
   post[flag] = next;
   if (flag === "liked") post.likes += next ? 1 : -1;
   refresh();
-  const fn = flag === "liked" ? setLike : flag === "saved" ? setSave : setRepost;
+  const fn = flag === "liked" ? setLike : flag === "saved" ? setSave : flag === "reacted" ? setReaction : setRepost;
   const res = await fn(post.id, next);
   if (res && res.error) toast(t("feedSyncFailed"));
   lastFeedKey = "";
@@ -174,15 +174,12 @@ export function postCard(post) {
       ${mine ? `<button class="icon-btn" data-act="delete" aria-label="${esc(t("deletePost"))}">${icon("trash", "ic-sm")}</button>` : ""}
     </div>
     ${media}
-    <div class="post-actions">
-      <button class="act like ${post.liked ? "is-on" : ""}" data-act="like" aria-pressed="${post.liked}" aria-label="${esc(t("like"))}">
-        ${icon("heart")}
-      </button>
-      <button class="act" data-act="comment" aria-label="${esc(t("comment"))}">${icon("comment")}</button>
-      <button class="act ${post.reposted ? "is-on" : ""}" data-act="repost" aria-pressed="${post.reposted}" aria-label="${esc(t("repost"))}">${icon("repeat")}</button>
-      <button class="act act-menu" data-act="share" aria-label="${esc(t("share"))}">${icon("share")}</button>
-      <span class="grow"></span>
-      <button class="act save ${post.saved ? "is-on" : ""}" data-act="save" aria-pressed="${post.saved}" aria-label="${esc(t("savePost"))}">${icon("bookmark")}</button>
+    <div class="post-actions react-bar">
+      <button class="react-pill save ${post.saved ? "is-on" : ""}" data-act="save" aria-pressed="${post.saved}" aria-label="${esc(t("savePost"))}"><span class="rp-emoji" aria-hidden="true">📋</span></button>
+      <button class="react-pill react ${post.reacted ? "is-on" : ""}" data-act="react" aria-pressed="${post.reacted}" aria-label="${esc(t("reactLabel"))}"><span class="rp-emoji" aria-hidden="true">🍰</span></button>
+      <button class="react-pill" data-act="comment" aria-label="${esc(t("comment"))}"><span class="rp-emoji" aria-hidden="true">💬</span></button>
+      <button class="react-pill ${post.reposted ? "is-on" : ""}" data-act="repost" aria-pressed="${post.reposted}" aria-label="${esc(t("repost"))}"><span class="rp-emoji" aria-hidden="true">🔁</span></button>
+      <button class="react-pill like ${post.liked ? "is-on" : ""}" data-act="like" aria-pressed="${post.liked}" aria-label="${esc(t("like"))}"><span class="rp-count">${post.likes || 0}</span><span class="rp-emoji" aria-hidden="true">❤️</span></button>
     </div>
     ${(post.likes || post.reposts) ? `<div class="post-likes">${[
       post.likes ? `${esc(String(post.likes))} ${esc(t("like"))}` : "",
@@ -499,6 +496,7 @@ export function bindPostActions(root) {
     if (act === "like") { setFlag(post, "liked"); }
     else if (act === "save") { setFlag(post, "saved"); }
     else if (act === "repost") { setFlag(post, "reposted"); }
+    else if (act === "react") { setFlag(post, "reacted"); }
     else if (act === "share") { shareSheet(post); }
     else if (act === "delete") { confirmDelete(post); }
     else if (act === "comment") {
