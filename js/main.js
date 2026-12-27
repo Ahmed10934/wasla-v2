@@ -227,11 +227,23 @@ async function syncSession() {
   }
 }
 
+/* The screens build adds a stylesheet after app.css; load it here so the shell
+ * does not need its <head> rewritten. */
+function ensureScreenStyles() {
+  if (document.querySelector('link[data-screens]')) return;
+  const link = document.createElement("link");
+  link.rel = "stylesheet";
+  link.href = "./css/screens.css";
+  link.setAttribute("data-screens", "1");
+  document.head.appendChild(link);
+}
+
 async function boot() {
+  ensureScreenStyles();
   load();
   state.user.moderator = false;
   if (!state.lang) {
-    const nav = (navigator.language || "ar").slice(0, 2).toLowerCase();
+    const nav = "ar"; /* Arabic first by product decision: the app opens in Arabic RTL, the picker still switches */
     state.lang = LANGS.includes(nav) ? nav : "ar";
   }
   setI18nLang(state.lang);
@@ -240,7 +252,15 @@ async function boot() {
   onRender(render);
   onNavigate(navigate);
 
-  document.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => go(b.getAttribute("data-go"))));
+  document.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => {
+    const dest = b.getAttribute("data-go");
+    if (dest === "compose") {
+      go("home");
+      setTimeout(() => { const el = document.getElementById("composerInput"); if (el) { el.focus(); el.scrollIntoView({ block: "center" }); } }, 60);
+      return;
+    }
+    go(dest);
+  }));
   document.getElementById("themeBtn").addEventListener("click", () => {
     state.theme = resolvedTheme() === "dark" ? "light" : "dark";
     refresh();
