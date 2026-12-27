@@ -348,7 +348,6 @@ html[data-theme="dark"] .ai-msg.me { color: #24101A; }
   .post, .composer { padding-inline: 14px; }
   .post-media { margin-inline: -14px; border-radius: 0; }
   .post-media img, .post-media video { border-radius: 0; }
-  .stories { margin-inline: -14px; padding-inline: 14px; }
 }
 
 /* story row */
@@ -432,3 +431,256 @@ img, video, canvas, svg { max-width: 100%; }
   .auth > .hero { z-index: 0; box-shadow: var(--shadow-1); }
   .auth > .auth-card { z-index: 1; }
 }
+
+/* ---------- direct messages ---------- */
+.thread-list { display: flex; flex-direction: column; padding: 4px 8px; }
+.thread-row {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 62px;
+  padding: 10px 6px; border: 0; border-bottom: 1px solid var(--line);
+  background: none; color: inherit; text-align: start; cursor: pointer; font: inherit;
+}
+.thread-row:last-child { border-bottom: 0; }
+.thread-row:active { background: var(--surface-2); }
+.thread-row .avatar { --sz: 44px; flex: 0 0 auto; }
+.thread-body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.thread-name { font-weight: 600; font-size: 14.5px; display: flex; gap: 6px; align-items: baseline; min-width: 0; }
+.thread-name .thread-handle { font-weight: 400; }
+.thread-handle { color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chat-presence { color: var(--muted); font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.thread-preview { color: var(--muted); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.thread-time { color: var(--muted); font-size: 11px; flex: 0 0 auto; align-self: flex-start; margin-top: 3px; }
+.chat-head { display: flex; align-items: center; gap: 10px; padding: 8px 4px 12px; border-bottom: 1px solid var(--line); margin-bottom: 2px; }
+.chat-head .avatar { --sz: 38px; flex: 0 0 auto; }
+.chat-name { font-weight: 600; font-size: 15px; }
+.thread { display: flex; flex-direction: column; gap: 8px; min-height: 46vh; max-height: 56vh; overflow-y: auto; padding: 14px 4px; }
+.thread { align-items: flex-start; }
+.bubble { width: fit-content; max-width: 75%; padding: 8px 12px; border-radius: 16px;
+  font-size: 14.5px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.bubble .bubble-meta { display: inline; margin-inline-start: 8px; font-size: 10.5px; opacity: .7; white-space: nowrap; }
+.msg-form { position: sticky; bottom: 0; background: var(--surface); }
+html[dir="rtl"] #threadBack .ic, html[dir="rtl"] .ic-back { transform: scaleX(-1); }
+
+.chat-ret { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted);
+  background: var(--surface-2); border-radius: 999px; padding: 6px 12px; margin: 2px auto 4px; width: fit-content; }
+.ret-list { display: flex; flex-direction: column; }
+.ret-row { display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  width: 100%; min-height: 48px; padding: 10px 8px; background: none; border: 0;
+  border-bottom: 1px solid var(--line); color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.ret-row:last-child { border-bottom: 0; }
+.ret-row[aria-pressed="true"] { color: var(--brand); font-weight: 600; }
+/* ---------------- conversation (WhatsApp-shaped, brand colours) ---------------- */
+.chat-wall {
+  flex: 1; overflow: auto; padding: 12px 10px;
+  background:
+    repeating-linear-gradient(45deg, color-mix(in srgb, var(--brand) 4%, transparent) 0 12px, transparent 12px 24px),
+    var(--paper);
+  display: flex; flex-direction: column; gap: 6px;
+}
+.chat-day { align-self: center; background: var(--surface); color: var(--muted); font-size: 11px; padding: 4px 10px; border-radius: 8px; box-shadow: var(--shadow-1); }
+.bubble { max-width: 78%; padding: 7px 11px 6px; border-radius: 12px; font-size: 13.5px; line-height: 1.5; box-shadow: 0 1px 1px rgba(29, 21, 25, .07); }
+.bubble.them { align-self: flex-start; background: var(--surface); border-start-start-radius: 4px; }
+.bubble.me { align-self: flex-end; background: color-mix(in srgb, var(--brand) 26%, var(--surface)); color: var(--ink); border-start-end-radius: 4px; }
+.bubble .meta { display: flex; justify-content: flex-end; gap: 4px; align-items: center; font-size: 10px; color: var(--muted); margin-top: 2px; }
+.bubble .tick { color: var(--brand); }
+.chat-composer { display: flex; align-items: center; gap: 8px; padding: 8px 10px calc(8px + var(--safe-bottom)); }
+.chat-composer .pill { flex: 1; display: flex; align-items: center; gap: 10px; border-radius: 24px; padding: 9px 14px; }
+.chat-composer .pill .f { flex: 1; font-size: 13px; color: var(--muted); }
+.chat-send { width: 44px; height: 44px; border-radius: 50%; background: var(--brand); color: #fff; display: grid; place-items: center; flex: none; }
+
+.accent-row { display: flex; gap: 12px; margin-top: 12px; }
+.accent-dot { width: 34px; height: 34px; border-radius: 50%; border: 2px solid transparent; box-shadow: inset 0 0 0 2px var(--surface); cursor: pointer; }
+.accent-dot[aria-pressed="true"] { border-color: var(--ink); }
+.accent-dot[data-accent-set="rose"] { background: #CC1B72; }
+.accent-dot[data-accent-set="plum"] { background: #7B3F9E; }
+.accent-dot[data-accent-set="teal"] { background: #0E7C6B; }
+.accent-dot[data-accent-set="amber"] { background: #B26A00; }
+
+html[data-theme="dark"] .bubble.me { color: var(--ink); }
+
+/* bubbles hug their text; the theme block above sets colours, this sets width */
+.thread, .chat-wall { align-items: flex-start; }
+.bubble {
+  width: fit-content; min-width: 0; max-width: 78%;
+  height: auto; min-height: 0; max-height: none;
+  padding: 10px 12px; white-space: normal;
+}
+.bubble .bubble-text { display: block; white-space: pre-wrap; overflow-wrap: anywhere; }
+.bubble .bubble-meta {
+  display: block; margin: 2px 0 0; font-size: 10.5px; line-height: 1.35;
+  opacity: .72; white-space: nowrap;
+}
+.bubble .meta { display: inline-flex; margin-inline-start: 6px; }
+
+/* ---------------- Instagram-shaped home ---------------- */
+.ig-topbar { display: flex; align-items: center; gap: 10px; padding: 6px 2px 12px; }
+.ig-brand { font-family: var(--font-display, inherit); font-size: 24px; font-weight: 700; letter-spacing: -.5px; color: var(--ink); }
+.stories { display: flex; gap: 14px; overflow-x: auto; padding: 4px 2px 14px; margin: 0; scrollbar-width: none; }
+.stories::-webkit-scrollbar { display: none; }
+.story { display: flex; flex-direction: column; align-items: center; gap: 6px; background: none; border: 0; padding: 0; cursor: pointer; color: inherit; font: inherit; }
+.story-name { font-size: 11.5px; color: var(--muted); max-width: 68px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.story-ring.is-small { --ring: 42px; }
+.story-ring.is-small .story-inner { --inner: 36px; }
+.ig-composer { display: flex; align-items: center; gap: 10px; padding: 10px 4px 12px; border-bottom: 1px solid var(--line); }
+.ig-composer textarea {
+  flex: 1; border: 0; background: none; resize: none; font: inherit; font-size: 14px;
+  color: var(--ink); padding: 6px 2px; max-height: 90px;
+}
+.ig-composer textarea:focus { outline: none; }
+.ig-composer-extra { display: flex; align-items: center; gap: 10px; padding: 8px 4px 14px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.select-sm { font-size: 12.5px; padding: 6px 10px; min-height: 34px; }
+.input-sm { font-size: 13px; padding: 7px 11px; }
+.btn-ghost { background: none; border: 0; color: var(--brand); font-weight: 600; padding: 6px 4px; }
+.ig-post { padding: 14px 0 16px; border-bottom: 1px solid var(--line); }
+.ig-post .post-head { padding: 0 2px 10px; }
+.ig-post .post-media { margin: 0 -2px 10px; border-radius: 6px; overflow: hidden; }
+.ig-post .post-actions { display: flex; align-items: center; gap: 16px; padding: 2px 2px 6px; }
+.ig-post .act { background: none; border: 0; padding: 2px; color: var(--ink); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.ig-post .act .ic { width: 23px; height: 23px; }
+.ig-post .act.like.is-on { color: var(--brand); }
+.ig-post .act.like.is-on .ic { fill: currentColor; }
+.ig-post .act.save.is-on { color: var(--brand); }
+.post-likes { font-weight: 600; font-size: 13.5px; padding: 0 2px 4px; }
+.post-caption { font-size: 13.5px; line-height: 1.55; padding: 0 2px 4px; color: var(--ink); }
+.post-caption strong { margin-inline-end: 5px; }
+.post-more { background: none; border: 0; padding: 2px; color: var(--muted); font-size: 13px; cursor: pointer; }
+.ig-post .comments { padding: 4px 2px 0; }
+.ig-post .comment-form { display: flex; gap: 8px; align-items: center; padding-top: 6px; }
+.ig-post .comment-form .input { flex: 1; }
+
+/* ---------------- updates (WhatsApp-shaped statuses + channels) ---------------- */
+.upd-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px;
+  padding: 10px 2px; background: none; border: 0; border-bottom: 1px solid var(--line);
+  color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.upd-row:active { background: var(--surface-2); }
+.upd-body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.upd-body strong { font-size: 14.5px; }
+.upd-body .tiny { color: var(--muted); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.upd-ring { width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; flex: none; border: 2px solid var(--brand); }
+.upd-ring.is-you { border-color: var(--line-strong); }
+.upd-ring.is-channel { border-color: var(--line-strong); background: var(--surface-2); color: var(--brand); }
+.upd-plus { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--surface-2); color: var(--brand); }
+.upd-head { font-size: 12.5px; font-weight: 600; color: var(--muted); padding: 16px 2px 6px; }
+.upd-list { display: flex; flex-direction: column; }
+.upd-empty { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; padding: 14px 2px; }
+
+/* ---------------- Instagram profile ---------------- */
+.ig-profile { padding: 8px 2px 4px; }
+.ig-profile-top { display: flex; align-items: center; gap: 22px; }
+.ig-avatar { --sz: 84px; font-size: 30px; flex: none; }
+.ig-stats { display: flex; gap: 24px; flex: 1; justify-content: space-around; }
+.ig-stat { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.ig-stat b { font-size: 17px; }
+.ig-stat span { font-size: 12.5px; color: var(--muted); }
+.ig-profile-info { padding: 12px 2px 0; }
+.ig-name { font-weight: 700; font-size: 15.5px; display: flex; align-items: center; gap: 6px; }
+.ig-handle { color: var(--muted); font-size: 13px; margin-top: 1px; }
+.ig-bio { font-size: 13.5px; line-height: 1.5; margin-top: 8px; white-space: pre-wrap; }
+.ig-badges { display: flex; gap: 8px; margin-top: 10px; }
+.ig-profile-actions { display: flex; gap: 8px; padding: 14px 0 6px; }
+.profile-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; margin-top: 6px; }
+
+/* ---------------- friends ---------------- */
+.person-row { display: flex; align-items: center; gap: 12px; padding: 10px 2px; border-bottom: 1px solid var(--line); }
+.person-row .avatar { --sz: 46px; flex: none; }
+.person-body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.person-body strong { font-size: 14.5px; }
+.person-body .tiny { color: var(--muted); font-size: 12.5px; }
+
+/* ================= design pass: the seven improvements ================= */
+/* 1. one spacing/type scale */
+:root { --t-xs: 11.5px; --t-sm: 12.5px; --t-md: 14px; --t-lg: 16px; --t-xl: 21px;
+        --tap: 44px; --gap-1: 4px; --gap-2: 8px; --gap-3: 12px; --gap-4: 16px; }
+.ig-brand { font-size: var(--t-xl); }
+.upd-head, .field-label { font-size: var(--t-sm); }
+.post-caption, .ig-bio, .person-body strong, .upd-body strong { font-size: var(--t-md); }
+.ig-name { font-size: var(--t-lg); }
+.tiny { font-size: var(--t-xs); }
+
+/* 2. every tap target at least 44px */
+.icon-btn, .btn, .tab, .act, .rate-btn, .lang-btn, .thread-row, .upd-row, .person-row .btn {
+  min-height: var(--tap);
+}
+.icon-btn { min-width: var(--tap); }
+.ig-post .act { min-height: var(--tap); }
+
+/* 3. one icon weight */
+.ic { stroke-width: 1.7; }
+
+/* 4. loading skeletons */
+.skeleton { background: linear-gradient(90deg, var(--surface-2) 25%, var(--line) 37%, var(--surface-2) 63%);
+  background-size: 400% 100%; animation: sk 1.2s ease-in-out infinite; border-radius: 8px; }
+@keyframes sk { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
+.sk-row { display: flex; align-items: center; gap: var(--gap-3); padding: 10px 2px; }
+.sk-avatar { width: 46px; height: 46px; border-radius: 50%; flex: none; }
+.sk-line { height: 12px; border-radius: 6px; }
+.sk-line.w60 { width: 60%; } .sk-line.w35 { width: 35%; }
+
+/* 5. directional icons mirror in RTL */
+html[dir="rtl"] .ic-back, html[dir="rtl"] .ic-share, html[dir="rtl"] .ic-send { transform: scaleX(-1); }
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton { animation: none; }
+}
+
+/* WhatsApp-shaped status viewer: segmented bars that fill over the story duration */
+.story-bars { display: flex; gap: 4px; }
+.story-bar { flex: 1; height: 3px; border-radius: 2px; background: rgba(255,255,255,.35); overflow: hidden; }
+.story-bar > span { display: block; height: 100%; width: 0; background: #fff; border-radius: 2px; }
+.story-bar.is-full > span { width: 100%; }
+.story-bar.is-active > span { animation: story-fill 5s linear forwards; }
+@keyframes story-fill { from { width: 0; } to { width: 100%; } }
+@media (prefers-reduced-motion: reduce) { .story-bar.is-active > span { animation: none; width: 100%; } }
+
+/* ---------------- feed tabs, explore, activity ---------------- */
+.feed-tabs { display: flex; gap: 6px; padding: 4px 2px 10px; }
+.feed-tab { flex: 1; border: 0; background: none; font: inherit; font-size: 13.5px; font-weight: 600;
+  color: var(--muted); padding: 9px 4px; border-radius: 12px; cursor: pointer; }
+.feed-tab.is-on { color: var(--ink); background: var(--surface-2); }
+.ex-head { padding: 2px 2px 10px; }
+.ex-search { display: flex; align-items: center; gap: 8px; background: var(--surface-2);
+  border-radius: 12px; padding: 0 10px; color: var(--muted); }
+.ex-search .input { flex: 1 1 auto; min-width: 0; border: 0; background: none; box-shadow: none; padding: 10px 0; }
+.ex-group { margin-bottom: 16px; }
+.ex-title { font-size: 12.5px; font-weight: 700; color: var(--muted); margin: 6px 2px 8px; }
+.ex-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; }
+.ex-tile { position: relative; aspect-ratio: 1 / 1; border: 1px solid var(--line); padding: 7px; border-radius: 10px;
+  background: var(--surface); color: var(--ink); font: inherit; font-size: 11.5px; line-height: 1.45;
+  overflow: hidden; cursor: pointer; text-align: start; display: flex; }
+.ex-tile img { width: 100%; height: 100%; object-fit: cover; border-radius: 6px; }
+.ex-text { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.ex-account { display: flex; align-items: center; gap: 10px; width: 100%; border: 0; background: none;
+  padding: 8px 4px; border-radius: 12px; color: inherit; font: inherit; cursor: pointer; text-align: start; }
+.ex-account:active { background: var(--surface-2); }
+.ex-tag { border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit;
+  font-size: 13px; padding: 7px 12px; border-radius: 999px; margin: 0 6px 6px 0; cursor: pointer; }
+.act-list { padding: 4px 6px; }
+.act-row { display: flex; align-items: flex-start; gap: 9px; padding: 10px 6px; border-bottom: 1px solid var(--line); }
+.act-row:last-child { border-bottom: 0; }
+.act-glyph { color: var(--muted); display: flex; padding-top: 2px; }
+.act-glyph.act-like { color: var(--brand); }
+.act-line { font-size: 13.5px; line-height: 1.45; }
+.act-quote { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+.act-when { font-size: 11px; color: var(--muted); white-space: nowrap; }
+
+/* ---------------- member profile ---------------- */
+.member-head { display: flex; align-items: center; gap: 12px; padding: 6px 2px 10px; }
+.member-avatar { --sz: 76px; font-size: 26px; }
+.member-name { font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+.member-stats { display: flex; gap: 18px; padding: 6px 2px 10px; font-size: 13px; color: var(--muted); }
+.member-stats strong { color: var(--ink); font-size: 15px; }
+.member-stats button { border: 0; background: none; font: inherit; color: var(--muted); cursor: pointer; padding: 0; }
+.member-bio { font-size: 13.5px; line-height: 1.6; margin: 0 2px 12px; }
+.member-actions { display: flex; gap: 8px; margin: 0 2px 16px; }
+.member-actions .btn { flex: 1; }
+.req-row { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.req-row:last-child { border-bottom: 0; }
+.req-row .btn { flex: 0 0 auto; }
+
+/* ---------------- single post ---------------- */
+.post-screen { padding-bottom: 90px; }
+.post-screen .post-head { margin-bottom: 8px; }
+.post-comments { margin-top: 10px; }
+.comment-when { display: block; font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+.mention { border: 0; background: none; padding: 0; font: inherit; color: var(--brand); cursor: pointer; }
+.post-caption { cursor: pointer; }
+.post-media img { cursor: pointer; }

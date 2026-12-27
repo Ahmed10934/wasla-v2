@@ -44,7 +44,14 @@ export async function currentSession() {
   const sb = await client();
   if (!sb) return null;
   const { data } = await sb.auth.getSession();
-  return data && data.session ? data.session : null;
+  const session = data && data.session ? data.session : null;
+  /* Realtime carries the member's token so row-level security can decide which
+   * changes reach this screen. A restored session does not fire the sign-in
+   * event that would set it, so it is set here on every boot. */
+  if (session && sb.realtime && typeof sb.realtime.setAuth === "function") {
+    try { sb.realtime.setAuth(session.access_token); } catch (e) { /* older client */ }
+  }
+  return session;
 }
 
 export async function myProfile(session) {
@@ -52,7 +59,7 @@ export async function myProfile(session) {
   if (!sb || !session) return null;
   const { data } = await sb
     .from("profiles")
-    .select("id, display_name, handle, visibility, status")
+    .select("id, display_name, handle, bio, visibility, status")
     .eq("id", session.user.id)
     .maybeSingle();
   return data || null;
@@ -79,6 +86,16 @@ export async function saveDisplayName(name) {
   const uid = auth && auth.user ? auth.user.id : null;
   if (!uid) return { error: new Error("not signed in") };
   const { error } = await sb.from("profiles").update({ display_name: name }).eq("id", uid);
+  return { error };
+}
+
+export async function saveBio(text) {
+  const sb = await client();
+  if (!sb) return { error: new Error("backend not configured") };
+  const { data: auth } = await sb.auth.getUser();
+  const uid = auth && auth.user ? auth.user.id : null;
+  if (!uid) return { error: new Error("not signed in") };
+  const { error } = await sb.from("profiles").update({ bio: text }).eq("id", uid);
   return { error };
 }
 

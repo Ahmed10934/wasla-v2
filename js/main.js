@@ -3,9 +3,16 @@ import { t, setLang as setI18nLang, applyI18n, LANGS, langName } from "./i18n.js
 import { state, load, save } from "./store.js";
 import { backendOn, currentSession, myProfile, whoami, myVerification, signInWithGoogle, signInWithAdminPassword } from "./backend.js";
 import { onRender, onNavigate, refresh, go, openSheet, closeSheet, sheetOpen, esc, toast } from "./ui.js";
+import { startLastSeen } from "./last-seen.js";
 import * as authView from "./views/auth.js";
 import * as pendingView from "./views/pending.js";
 import * as feedView from "./views/feed.js";
+import * as exploreView from "./views/explore.js";
+import * as activityView from "./views/notifications.js";
+import * as memberView from "./views/member.js";
+import * as postView from "./views/post.js";
+import * as updatesView from "./views/updates.js";
+import * as peopleView from "./views/people.js";
 import * as messagesView from "./views/messages.js";
 import * as assistantView from "./views/assistant.js";
 import * as profileView from "./views/profile.js";
@@ -16,6 +23,12 @@ const VIEWS = {
   auth: authView,
   pending: pendingView,
   home: feedView,
+  explore: exploreView,
+  notifications: activityView,
+  member: memberView,
+  post: postView,
+  updates: updatesView,
+  people: peopleView,
   messages: messagesView,
   assistant: assistantView,
   profile: profileView,
@@ -65,7 +78,7 @@ const VIEWS = {
   }
 };
 
-const NAV_VIEWS = ["home", "messages", "assistant", "profile", "settings"];
+const NAV_VIEWS = ["home", "updates", "messages", "assistant", "profile", "settings"];
 let current = "auth";
 
 /* ---------- theme ---------- */
@@ -79,6 +92,7 @@ function resolvedTheme() {
 function applyTheme() {
   const resolved = resolvedTheme();
   document.documentElement.setAttribute("data-theme", resolved);
+  document.documentElement.setAttribute("data-accent", state.accent || "rose");
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute("content", resolved === "dark" ? "#12100F" : "#FAF7F5");
   const barColor = resolved === "dark" ? "#12100F" : "#FAF7F5";
@@ -200,6 +214,7 @@ async function syncSession() {
     state.user.method = "google";
     state.user.name = (profile && profile.display_name) || meta.full_name || meta.name || (session.user.email || "").split("@")[0];
     state.user.handle = (profile && profile.handle) || "";
+    state.user.bio = (profile && profile.bio) || "";
     state.user.status = (profile && profile.status) || "pending";
     state.privacy.accountType = (profile && profile.visibility) || "private";
     const ver = await myVerification(session);
@@ -231,6 +246,8 @@ async function boot() {
     refresh();
   });
   document.getElementById("langBtn").addEventListener("click", openLangSheet);
+  document.getElementById("exploreBtn")?.addEventListener("click", () => navigate(state.user.name ? "explore" : "auth"));
+  document.getElementById("activityBtn")?.addEventListener("click", () => navigate(state.user.name ? "notifications" : "auth"));
   document.getElementById("sheetClose").addEventListener("click", closeSheet);
   document.getElementById("scrim").addEventListener("click", (e) => { if (e.target.id === "scrim") closeSheet(); });
   document.getElementById("adminBtn").addEventListener("click", () => {
@@ -255,6 +272,7 @@ async function boot() {
   }
 
   await syncSession();
+  if (state.user.id) startLastSeen();
   let cameFromModeratorEntry = false;
   try {
     cameFromModeratorEntry = sessionStorage.getItem('wasla-admin-entry') === '1';

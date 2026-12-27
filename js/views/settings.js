@@ -5,6 +5,27 @@ import { state, reset, signOut } from "../store.js";
 import { APP_VERSION } from "../config.js";
 import { signOutCurrent, backendOn } from "../backend.js";
 import * as feedback from "../feedback.js";
+import { blockedMembers, unblockMember } from "../members.js";
+
+let blocked = [];
+let blockedLoaded = false;
+
+function blockedCard() {
+  if (!backendOn() || !state.user.id) return "";
+  const rows = blocked.length
+    ? blocked.map((p) => `<div class="set-row">
+        <div class="grow">
+          <div class="label strong">${esc(p.name || t("msgSomeone"))}</div>
+          ${p.handle ? `<div class="hint" dir="ltr">@${esc(p.handle)}</div>` : ""}
+        </div>
+        <button class="btn btn-sm btn-outline" type="button" data-unblock="${esc(p.id)}">${esc(t("unblockBtn"))}</button>
+      </div>`).join("")
+    : `<p class="tiny" style="padding:4px 2px 10px;">${esc(blockedLoaded ? t("blockedEmpty") : t("exploreLoading"))}</p>`;
+  return `<div class="card card-pad" style="margin-top:14px;">
+      <div class="field-label">${esc(t("blockedTitle"))}</div>
+      ${rows}
+    </div>`;
+}
 
 export function html() {
   return `<div class="section-head"><h2>${esc(t("settingsTitle"))}</h2></div>
@@ -26,6 +47,14 @@ export function html() {
     </div>
 
     <div class="card card-pad" style="margin-top:14px;">
+      <div class="field-label">${esc(t("accentLabel"))}</div>
+      <div class="accent-row" role="group" aria-label="${esc(t("accentLabel"))}">
+        ${[["rose", "accentRose"], ["plum", "accentPlum"], ["teal", "accentTeal"], ["amber", "accentAmber"]].map(([key, label]) => `
+          <button class="accent-dot" data-accent-set="${key}" aria-pressed="${(state.accent || "rose") === key}" aria-label="${esc(t(label))}" title="${esc(t(label))}"></button>`).join("")}
+      </div>
+    </div>
+
+    <div class="card card-pad" style="margin-top:14px;">
       <div class="field-label">${esc(t("dataLabel"))}</div>
       <div class="set-row">
         <div class="grow">
@@ -35,6 +64,8 @@ export function html() {
         <button class="btn btn-sm btn-danger" id="resetBtn" type="button">${esc(t("delete"))}</button>
       </div>
     </div>
+
+    ${blockedCard()}
 
     ${feedback.cardHtml()}
 
@@ -59,8 +90,27 @@ export function html() {
 }
 
 export function bind(root) {
+  if (!blockedLoaded && backendOn() && state.user.id) {
+    blockedMembers().then((res) => {
+      blocked = res.error ? [] : res.people;
+      blockedLoaded = true;
+      refresh();
+    });
+  }
+  root.querySelectorAll("[data-unblock]").forEach((b) => b.addEventListener("click", async () => {
+    const id = b.getAttribute("data-unblock");
+    const res = await unblockMember(id);
+    if (res.error) { toast(t("feedSyncFailed")); return; }
+    blocked = blocked.filter((p) => p.id !== id);
+    toast(t("unblockedToast"));
+    refresh();
+  }));
   root.querySelectorAll("[data-setlang]").forEach((b) => b.addEventListener("click", () => {
     state.lang = b.getAttribute("data-setlang");
+    refresh();
+  }));
+  root.querySelectorAll("[data-accent-set]").forEach((b) => b.addEventListener("click", () => {
+    state.accent = b.getAttribute("data-accent-set");
     refresh();
   }));
   root.querySelectorAll("[data-theme-set]").forEach((b) => b.addEventListener("click", () => {
