@@ -1,0 +1,56 @@
+.quick-replies { display: flex; gap: 6px; padding: 6px 12px 0; flex-wrap: wrap; }
+.quick-replies .qr { border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+  font: inherit; font-size: 12.5px; padding: 6px 12px; border-radius: 999px; cursor: pointer; }
+.quick-replies .qr:active { background: var(--surface-2); }
+/* ---------- reaction bar (owner's screens: five emoji pills under a post) ---------- */
+.post-actions.react-bar { display: flex; gap: 10px; align-items: center; padding: 6px 2px 2px; }
+.react-pill {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  min-width: 54px; height: 42px; padding: 0 12px;
+  border: 0; border-radius: 14px;
+  background: color-mix(in srgb, var(--ink) 8%, var(--paper));
+  color: var(--ink); cursor: pointer;
+  transition: transform .12s ease, background .15s ease;
+}
+.react-pill:hover { background: color-mix(in srgb, var(--ink) 13%, var(--paper)); }
+.react-pill:active { transform: scale(.96); }
+.react-pill .rp-emoji { font-size: 19px; line-height: 1; }
+.react-pill .rp-count { font-size: 14px; font-weight: 700; color: var(--ink); }
+.react-pill.is-on { background: var(--brand-soft); box-shadow: inset 0 0 0 1.5px var(--brand); }
+.react-pill.is-on .rp-count { color: var(--brand-ink); }
+html[data-theme="dark"] .react-pill { background: #2A2230; }
+html[data-theme="dark"] .react-pill:hover { background: #352B3C; }
+html[data-theme="dark"] .react-pill.is-on { background: #3A1F30; box-shadow: inset 0 0 0 1.5px var(--brand); }
+
+/* ---------- chat: call button, encryption line, call screen ---------- */
+.chat-e2e { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--muted, #8a7a84); padding: 6px 4px 2px; }
+.chat-e2e .ic { width: 13px; height: 13px; }
+.call-btn { color: var(--brand); }
+.call-screen {
+  position: fixed; inset: 0; z-index: 90;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+  background: radial-gradient(120% 90% at 50% 0%, #3A2233 0%, #241C29 45%, #17131A 100%);
+  color: #F6EFF1; padding: 28px 20px;
+}
+.call-top { position: absolute; top: 26px; right: 22px; opacity: .5; transform: rotate(135deg); }
+.call-avatar { display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; color: #fff; font-weight: 700; }
+.call-name { font-size: 22px; font-weight: 800; }
+.call-state { display: flex; align-items: center; gap: 6px; font-size: 13px; color: rgba(246,239,241,.72); }
+.call-timer { font-size: 15px; letter-spacing: .06em; color: rgba(246,239,241,.72); margin-top: 6px; }
+.call-end {
+  margin-top: 26px; min-width: 190px; height: 52px; border: 0; border-radius: 16px;
+  background: var(--brand); color: #fff; font-size: 16px; font-weight: 800; cursor: pointer;
+}
+.call-end:active { transform: scale(.98); }
+body.calling { overflow: hidden; }
+
+/* ---------- messages: the owner's note card above the inbox ---------- */
+.note-card { padding: 12px 14px; margin-bottom: 12px; }
+.note-head { font-size: 13px; font-weight: 700; margin-bottom: 8px; color: var(--ink); }
+.note-row { display: flex; gap: 8px; align-items: flex-end; }
+.note-input { flex: 1; min-height: 44px; resize: none; }
+
+/* ---------- settings: privacy switches ---------- */
+.privacy-card .switch-row { display: flex; align-items: center; gap: 10px; padding: 9px 0; font-size: 13.5px; cursor: pointer; }
+.privacy-card .switch-row input { width: 18px; height: 18px; accent-color: var(--brand); }
+.privacy-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
