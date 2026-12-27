@@ -54,3 +54,9 @@ body.calling { overflow: hidden; }
 .privacy-card .switch-row { display: flex; align-items: center; gap: 10px; padding: 9px 0; font-size: 13.5px; cursor: pointer; }
 .privacy-card .switch-row input { width: 18px; height: 18px; accent-color: var(--brand); }
 .privacy-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+
+/* full-screen comments */
+.post-screen{display:flex;flex-direction:column;min-height:calc(100vh - 150px)}
+.post-head-title{font-weight:800;font-size:15px;margin-inline-start:6px}
+.post-comments{flex:1 1 auto;overflow-y:auto;max-height:55vh;padding-bottom:6px}
+.comment-form{position:sticky;bottom:0;z-index:3;display:flex;gap:8px;align-items:center;padding:10px 0;background:var(--paper);border-top:1px solid var(--line)}
