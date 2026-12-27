@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-theme="light">
+<html lang="ar" dir="rtl" data-theme="dark">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-<meta name="theme-color" content="#FAF7F5" />
+<meta name="theme-color" content="#12100F" />
 <meta name="description" content="وصلة — مجتمع آمن للفتيات. تسجيل بتحقق صوتي، وخصوصية من أول خطوة. Wasla is a safe, girls-only community: voice-verified sign-up, private by default." />
 <meta name="robots" content="index,follow" />
 <meta name="author" content="Wasla" />
@@ -66,6 +66,8 @@
   <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><path d="M12 7.8v.4"/></symbol>
   <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="10.5" rx="2.4"/><path d="M8.2 10V7.4a3.8 3.8 0 0 1 7.6 0V10"/></symbol>
   <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.6"/><path d="M2.8 20.5v-1.4A5.4 5.4 0 0 1 8.2 13.7h1.6a5.4 5.4 0 0 1 5.4 5.4v1.4"/><path d="M16.4 5.2a3.6 3.6 0 0 1 0 6.9"/><path d="M18 13.9a5.4 5.4 0 0 1 3.2 4.9v1.7"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M12 3.2a5.6 5.6 0 0 0-5.6 5.6v3.1L4.9 15.4h14.2l-1.5-3.5V8.8A5.6 5.6 0 0 0 12 3.2z"/><path d="M9.9 18.4a2.1 2.1 0 0 0 4.2 0"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><path d="M6.6 3.5h2.6l1.6 4-2 1.4a11 11 0 0 0 5.3 5.3l1.4-2 4 1.6v2.6a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2z"/></symbol>
 </defs></svg>
 
 <div class="shell">
@@ -74,7 +76,7 @@
       <img class="brand-mark" id="brandMark" src="./assets/icons/mark-64.png" alt="" width="34" height="34" />
       <span class="brand-text">
         <span class="brand-name" data-i18n="brandName">وصلة</span>
-        <span class="brand-tag" data-i18n="brandTag">مجتمع آمن للبنات</span>
+        <span class="brand-tag" data-i18n="brandTag">مكانك الآمن للبنات</span>
       </span>
     </div>
     <div class="topbar-actions">
@@ -91,6 +93,7 @@
       <button class="icon-btn" id="themeBtn" type="button" data-i18n-aria="themeToggle" aria-label="Change theme">
         <svg class="ic" id="themeIcon" aria-hidden="true"><use href="#i-moon"></use></svg>
       </button>
+      <button class="icon-btn" id="profileBtn" type="button" data-go="profile" aria-label="Profile" data-i18n-aria="navProfile"><svg class="ic" aria-hidden="true"><use href="#i-user"></use></svg></button>
       <button class="icon-btn" id="adminBtn" type="button" data-i18n-aria="adminAccess" aria-label="Moderator panel">
         <svg class="ic" aria-hidden="true"><use id="adminGlyph" href="#i-shield-eagle"></use></svg>
       </button>
@@ -101,10 +104,9 @@
     <aside class="side" id="sideNav" hidden>
       <nav class="side-nav" aria-label="Primary">
         <button class="side-link" data-go="home" type="button"><svg class="ic" aria-hidden="true"><use href="#i-home"></use></svg><span data-i18n="navHome">Home</span></button>
-        <button class="side-link" data-go="updates" type="button"><svg class="ic" aria-hidden="true"><use href="#i-spark"></use></svg><span data-i18n="navUpdates">Updates</span></button>
+        <button class="side-link" data-go="updates" type="button"><svg class="ic" aria-hidden="true"><use href="#i-bell"></use></svg><span data-i18n="navUpdates">Notifications</span></button>
         <button class="side-link" data-go="messages" type="button"><svg class="ic" aria-hidden="true"><use href="#i-msg"></use></svg><span data-i18n="navMessages">Messages</span></button>
-        <button class="side-link" data-go="assistant" type="button"><svg class="ic" aria-hidden="true"><use href="#i-spark"></use></svg><span data-i18n="navAssistant">Assistant</span></button>
-        <button class="side-link" data-go="profile" type="button"><svg class="ic" aria-hidden="true"><use href="#i-user"></use></svg><span data-i18n="navProfile">Profile</span></button>
+        <button class="side-link" data-go="compose" type="button"><svg class="ic" aria-hidden="true"><use href="#i-plus"></use></svg><span data-i18n="navCompose">Post</span></button>
         <button class="side-link" data-go="settings" type="button"><svg class="ic" aria-hidden="true"><use href="#i-settings"></use></svg><span data-i18n="settingsBtn">Settings</span></button>
       </nav>
       <p class="side-foot" id="sideFoot"></p>
@@ -133,10 +135,9 @@
 
   <nav class="tabbar" id="tabbar" aria-label="Primary" hidden>
     <button class="tab" data-go="home" type="button"><svg class="ic" aria-hidden="true"><use href="#i-home"></use></svg><span data-i18n="navHome">Home</span></button>
-    <button class="tab" data-go="updates" type="button"><svg class="ic" aria-hidden="true"><use href="#i-spark"></use></svg><span data-i18n="navUpdates">Updates</span></button>
+    <button class="tab" data-go="updates" type="button"><svg class="ic" aria-hidden="true"><use href="#i-bell"></use></svg><span data-i18n="navUpdates">Notifications</span></button>
     <button class="tab" data-go="messages" type="button"><svg class="ic" aria-hidden="true"><use href="#i-msg"></use></svg><span data-i18n="navMessages">Messages</span></button>
-    <button class="tab" data-go="assistant" type="button"><svg class="ic" aria-hidden="true"><use href="#i-spark"></use></svg><span data-i18n="navAssistant">Assistant</span></button>
-    <button class="tab" data-go="profile" type="button"><svg class="ic" aria-hidden="true"><use href="#i-user"></use></svg><span data-i18n="navProfile">Profile</span></button>
+    <button class="tab" data-go="compose" type="button"><svg class="ic" aria-hidden="true"><use href="#i-plus"></use></svg><span data-i18n="navCompose">Post</span></button>
     <button class="tab" data-go="settings" type="button"><svg class="ic" aria-hidden="true"><use href="#i-settings"></use></svg><span data-i18n="settingsBtn">Settings</span></button>
   </nav>
 </div>
